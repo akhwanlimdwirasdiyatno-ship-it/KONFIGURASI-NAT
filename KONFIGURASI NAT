@@ -1,0 +1,46 @@
+Berikut cara konfigurasi NAT di MikroTik yang paling umum (Internet Sharing) secara singkat dan mudah dipahami:
+1. Topologi Umum
+ether1 → Internet / ISP (WAN)
+ether2–etherX → Jaringan lokal (LAN)
+2. Setting IP Address
+Pastikan IP sudah terpasang.
+Contoh:
+Salin kode
+Bash
+/ip address
+add address=192.168.1.1/24 interface=ether2
+3. Setting Default Route (Gateway ISP)
+Salin kode
+Bash
+/ip route
+add gateway=192.168.100.1
+4. Konfigurasi NAT (Masquerade)
+Ini bagian inti NAT:
+Salin kode
+Bash
+/ip firewall nat
+add chain=srcnat out-interface=ether1 action=masquerade
+📌 Penjelasan singkat:
+srcnat → NAT dari jaringan lokal ke luar
+out-interface=ether1 → interface ke ISP
+masquerade → menyamarkan IP lokal menjadi IP publik
+5. Setting DNS (Opsional tapi penting)
+Salin kode
+Bash
+/ip dns
+set servers=8.8.8.8,1.1.1.1 allow-remote-requests=yes
+6. Tes Koneksi
+Dari MikroTik:
+Salin kode
+Bash
+ping 8.8.8.8
+Jika reply → NAT berhasil ✅
+Kesimpulan
+👉 NAT di MikroTik cukup 1 rule masquerade, asalkan:
+IP LAN benar
+Gateway ISP benar
+Interface WAN tepat
+Kalau mau, saya bisa jelaskan:
+NAT Static / Port Forwarding
+NAT untuk Hotspot
+NAT untuk lebih dari 1 ISP
